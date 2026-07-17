@@ -465,7 +465,7 @@ func registerPayrollRoutes(api *gin.RouterGroup, svc *PayrollService) {
 	api.POST("/payroll-periods/:id/adjustments", func(c *gin.Context) {
 		var in PayrollAdjustmentInput
 		if e := c.ShouldBindJSON(&in); e != nil {
-			fail(c, e)
+			fail(c, fmt.Errorf("%w: %v", ErrInvalidInput, e))
 			return
 		}
 		p, e := svc.AddPayrollAdjustment(c.Request.Context(), c.Param("id"), in, c.GetHeader("Idempotency-Key"))
