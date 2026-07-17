@@ -124,6 +124,14 @@ type PayrollStore interface {
 	GetPayrollItem(context.Context, string, string) (PayrollItem, error)
 }
 
+// selectPayrollStore keeps demo startup deterministic while routing production SQLStore through MySQL.
+func selectPayrollStore(base CareStore) PayrollStore {
+	if store, ok := base.(*SQLStore); ok && store.db != nil {
+		return NewPayrollSQLStore(store.db)
+	}
+	return NewPayrollMemoryStore()
+}
+
 type PayrollMemoryStore struct {
 	mu          sync.RWMutex
 	seq         atomic.Uint64
