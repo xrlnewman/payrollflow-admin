@@ -135,7 +135,7 @@ func (s *PayrollSQLStore) queryApprovals(ctx context.Context, id string) ([]Payr
 	return out, rows.Err()
 }
 func (s *PayrollSQLStore) queryBatches(ctx context.Context, id string) ([]PayBatch, error) {
-	rows, e := s.db.QueryContext(ctx, `SELECT id,period_id,batch_no,CAST(amount AS CHAR),employee_count,status,paid_at FROM payroll_pay_batches WHERE period_id=? ORDER BY batch_no`, id)
+	rows, e := s.db.QueryContext(ctx, `SELECT id,period_id,batch_no,CAST(amount AS CHAR),employee_count,status,COALESCE(paid_at,'') FROM payroll_pay_batches WHERE period_id=? ORDER BY batch_no`, id)
 	if e != nil {
 		return nil, e
 	}
