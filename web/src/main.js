@@ -39,7 +39,7 @@ let dataSource = '演示数据'
 let isSyncing = false
 
 function displayCopy(root) {
-  const rules = [['候诊', '待核算'], ['健康回访', '员工跟进'], ['回访', '薪资跟进'], ['临床', '人事'], ['科室', '薪酬组'], ['人次', '人']]
+  const rules = [['候诊', '待核算'], ['健康回访', '员工跟进'], ['回访', '薪资跟进'], ['临床', '人事'], ['科室', '薪酬组'], ['人次', '人'], ['林负责人', '林然 · 薪酬专员'], ['沈负责人', '沈宁 · 薪酬专员'], ['赵负责人', '赵然 · 薪酬专员'], ['周负责人', '周宁 · 薪酬专员'], ['陈负责人', '陈敏 · 薪酬专员'], ['王负责人', '王可 · 薪酬专员'], ['全科门诊', '研发一组'], ['皮肤科', '销售中心'], ['康复理疗', '客服团队'], ['营养咨询', '产品中心'], ['就诊', '发薪'], ['CF-', 'EMP-']]
   const walker = document.createTreeWalker(root, 4)
   while (walker.nextNode()) rules.forEach(([from, to]) => { walker.currentNode.nodeValue = walker.currentNode.nodeValue.replaceAll(from, to) })
 }
@@ -190,7 +190,7 @@ async function completeFollowup(button) {
 
 async function createAppointment() {
   try {
-    const created = await api.createAppointment({ patient: '移动端演示客户', patientId: 'PT-MOBILE-DEMO', department: '全科门诊', doctor: '林负责人', scheduledAt: new Date().toISOString() })
+    const created = await api.createAppointment({ patient: '移动端演示客户', patientId: 'EMP-MOBILE-DEMO', department: '研发一组', doctor: '林然 · 薪酬专员', scheduledAt: new Date().toISOString() })
     appointments = [normalizeAppointment(created), ...appointments]
     dataSource = 'API 数据'
     showToast('薪资单已创建，可继续在移动端完成确认')
