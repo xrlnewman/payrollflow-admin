@@ -4,18 +4,18 @@ import { createApiClient } from './api.js'
 const api = createApiClient()
 
 const demoAppointments = [
-  { id: 'AP-0716-082', patient: '林晓雨', department: '全科门诊', doctor: '林负责人', scheduledAt: '2026-07-16T09:30:00+08:00', status: '候诊中' },
-  { id: 'AP-0716-081', patient: '沈明远', department: '皮肤科', doctor: '沈负责人', scheduledAt: '2026-07-16T09:45:00+08:00', status: '已确认' },
-  { id: 'AP-0716-080', patient: '赵思涵', department: '康复理疗', doctor: '赵负责人', scheduledAt: '2026-07-16T10:00:00+08:00', status: '已完成' },
-  { id: 'AP-0716-079', patient: '周子昂', department: '全科门诊', doctor: '林负责人', scheduledAt: '2026-07-16T10:15:00+08:00', status: '待确认' },
-  { id: 'AP-0716-078', patient: '许安然', department: '营养咨询', doctor: '周负责人', scheduledAt: '2026-07-16T10:30:00+08:00', status: '待确认' },
+  { id: 'PAY-0716-082', patient: '研发一组 · 32 人', department: '月度薪资', doctor: '林然 · 薪酬专员', scheduledAt: '2026-07-16T09:30:00+08:00', status: '候诊中' },
+  { id: 'PAY-0716-081', patient: '销售中心 · 18 人', department: '绩效奖金', doctor: '沈宁 · 薪酬专员', scheduledAt: '2026-07-16T09:45:00+08:00', status: '已确认' },
+  { id: 'PAY-0716-080', patient: '客服团队 · 24 人', department: '补贴核算', doctor: '赵然 · 薪酬专员', scheduledAt: '2026-07-16T10:00:00+08:00', status: '已完成' },
+  { id: 'PAY-0716-079', patient: '产品中心 · 16 人', department: '个税申报', doctor: '林然 · 薪酬专员', scheduledAt: '2026-07-16T10:15:00+08:00', status: '待确认' },
+  { id: 'PAY-0716-078', patient: '运营中心 · 12 人', department: '社保公积金', doctor: '周宁 · 薪酬专员', scheduledAt: '2026-07-16T10:30:00+08:00', status: '待确认' },
 ]
 
 const demoFollowups = [
-  { id: 'FW-0716-012', patient: '林晓雨', summary: '术后一周恢复提醒', dueAt: '今天 16:00', status: '待完成' },
-  { id: 'FW-0716-011', patient: '周子昂', summary: '用药依从性回访', dueAt: '今天 17:30', status: '待完成' },
-  { id: 'FW-0716-010', patient: '沈明远', summary: '皮肤复诊提醒', dueAt: '明天 09:30', status: '待完成' },
-  { id: 'FW-0715-009', patient: '赵思涵', summary: '康复训练记录', dueAt: '已完成', status: '已完成' },
+  { id: 'TASK-0716-012', patient: '研发一组', summary: '复核加班补贴与考勤数据', dueAt: '今天 16:00', status: '待完成' },
+  { id: 'TASK-0716-011', patient: '销售中心', summary: '确认季度绩效奖金规则', dueAt: '今天 17:30', status: '待完成' },
+  { id: 'TASK-0716-010', patient: '客服团队', summary: '补齐入离职薪资变动记录', dueAt: '明天 09:30', status: '待完成' },
+  { id: 'TASK-0715-009', patient: '产品中心', summary: '完成上月工资单归档', dueAt: '已完成', status: '已完成' },
 ]
 
 const demoDashboard = { todayAppointments: 86, averageWaitMinutes: 12, completed: 58, checkedIn: 42, pendingFollowups: 12 }
@@ -23,9 +23,9 @@ const statusColors = { 待确认: 'coral', 已确认: 'indigo', 候诊中: 'ambe
 const nav = [
   ['overview', '运营总览', '⌂'],
   ['queue', '薪资单队列', '▤'],
-  ['doctors', '负责人排班', '◉'],
-  ['patients', '客户档案', '♧'],
-  ['followups', '回访任务', '✓'],
+  ['doctors', '薪酬专员排班', '◉'],
+  ['patients', '员工档案', '♧'],
+  ['followups', '薪资跟进', '✓'],
   ['mobile', '移动端体验', '⌁'],
 ]
 
