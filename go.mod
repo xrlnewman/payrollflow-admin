@@ -1,4 +1,4 @@
-module github.com/xrlnewman/careflow-admin
+module github.com/xrlnewman/payrollflow-admin
 
 go 1.25
 
