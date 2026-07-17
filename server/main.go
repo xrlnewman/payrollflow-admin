@@ -50,6 +50,7 @@ func NewRouter(store CareStore, idem idempotencyStore) *gin.Engine {
 		c.Next()
 	})
 	svc := NewCareService(store, idem)
+	payrollSvc := NewPayrollService(NewPayrollMemoryStore(), idem)
 
 	r.GET("/healthz", func(c *gin.Context) {
 		respond(c, http.StatusOK, gin.H{"service": "payrollflow", "status": "ok", "time": time.Now().UTC()})
@@ -177,6 +178,7 @@ func NewRouter(store CareStore, idem idempotencyStore) *gin.Engine {
 		}
 		respond(c, http.StatusOK, f)
 	})
+	registerPayrollRoutes(api, payrollSvc)
 	return r
 }
 

@@ -59,6 +59,18 @@ test('rejects non-zero API envelopes so callers can keep demo data', async () =>
   await assert.rejects(() => client.updateAppointmentStatus('AP-1', '候诊中'), /状态不可推进/)
 })
 
+test('薪资周期客户端覆盖计算、复核、发放与调整接口', async () => {
+  const calls = []
+  const client = createApiClient({ fetchImpl: async (url, init = {}) => { calls.push({ url, init }); return response({ id: 'PP-1', status: '待复核' }) } })
+  await client.listPayrollPeriods({ keyword: '2026年7月', status: '待复核' })
+  await client.getPayrollPeriod('PP-1')
+  await client.calculatePayroll('PP-1')
+  await client.reviewPayroll('PP-1')
+  await client.addPayrollAdjustment('PP-1', { employeeId: 'EMP-1', amount: '120.35', reason: '夜班补贴' })
+  await client.payPayroll('PP-1')
+  assert.deepEqual(calls.map(({ url }) => url), ['/api/v1/payroll-periods?keyword=2026%E5%B9%B47%E6%9C%88&status=%E5%BE%85%E5%A4%8D%E6%A0%B8', '/api/v1/payroll-periods/PP-1', '/api/v1/payroll-periods/PP-1/calculate', '/api/v1/payroll-periods/PP-1/review', '/api/v1/payroll-periods/PP-1/adjustments', '/api/v1/payroll-periods/PP-1/pay'])
+})
+
 test('exposes mobile lifecycle and follow-up operations through the same client', async () => {
   const paths = []
   const client = createApiClient({
