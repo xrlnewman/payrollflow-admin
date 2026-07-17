@@ -14,6 +14,8 @@ type PayrollSQLStore struct{ db *sql.DB }
 
 func NewPayrollSQLStore(db *sql.DB) *PayrollSQLStore { return &PayrollSQLStore{db: db} }
 
+func mysqlNow() string { return time.Now().UTC().Format("2006-01-02 15:04:05.999999") }
+
 func (s *PayrollSQLStore) ListPayrollPeriods(ctx context.Context, page, pageSize int, keyword, status string) ([]PayrollPeriod, int, error) {
 	page, pageSize = normalizePage(page, pageSize)
 	where := []string{"1=1"}
@@ -191,7 +193,7 @@ func (s *PayrollSQLStore) CreatePayrollPeriod(ctx context.Context, p PayrollPeri
 		p.Status = PayrollDraft
 	}
 	if p.CreatedAt == "" {
-		p.CreatedAt = nowUTC()
+		p.CreatedAt = mysqlNow()
 	}
 	p.UpdatedAt = p.CreatedAt
 	tx, e := s.db.BeginTx(ctx, nil)
@@ -230,7 +232,7 @@ func (s *PayrollSQLStore) transitionTx(ctx context.Context, tx *sql.Tx, id, to, 
 	if !allowed[from][to] {
 		return ErrPayrollInvalidTransition
 	}
-	now := nowUTC()
+	now := mysqlNow()
 	if _, e := tx.ExecContext(ctx, `UPDATE payroll_periods SET status=?,updated_at=? WHERE id=?`, to, now, id); e != nil {
 		return e
 	}
@@ -258,7 +260,7 @@ func (s *PayrollSQLStore) CalculatePayroll(ctx context.Context, id string) error
 	if _, e = tx.ExecContext(ctx, `UPDATE payroll_items SET gross='10800.00',deductions='1080.00',net='9720.00',status='待复核' WHERE period_id=? AND gross=0`, id); e != nil {
 		return e
 	}
-	if _, e = tx.ExecContext(ctx, `UPDATE payroll_periods SET total_gross=(SELECT COALESCE(SUM(gross),0) FROM payroll_items WHERE period_id=?),total_deductions=(SELECT COALESCE(SUM(deductions),0) FROM payroll_items WHERE period_id=?),total_net=(SELECT COALESCE(SUM(net),0) FROM payroll_items WHERE period_id=?),updated_at=? WHERE id=?`, id, id, id, nowUTC(), id); e != nil {
+	if _, e = tx.ExecContext(ctx, `UPDATE payroll_periods SET total_gross=(SELECT COALESCE(SUM(gross),0) FROM payroll_items WHERE period_id=?),total_deductions=(SELECT COALESCE(SUM(deductions),0) FROM payroll_items WHERE period_id=?),total_net=(SELECT COALESCE(SUM(net),0) FROM payroll_items WHERE period_id=?),updated_at=? WHERE id=?`, id, id, id, mysqlNow(), id); e != nil {
 		return e
 	}
 	if e = s.transitionTx(ctx, tx, id, PayrollReviewing, "薪酬引擎", "计算完成，等待复核"); e != nil {
@@ -275,7 +277,7 @@ func (s *PayrollSQLStore) ReviewPayroll(ctx context.Context, id string) error {
 	if e = s.transitionTx(ctx, tx, id, PayrollPendingPay, "薪酬负责人", "差异已确认，锁定工资数据"); e != nil {
 		return e
 	}
-	if _, e = tx.ExecContext(ctx, `INSERT INTO payroll_approvals (id,period_id,approver,action,comment,created_at) VALUES (?,?,?,?,?,?)`, fmt.Sprintf("APP-%d", time.Now().UnixNano()), id, "薪酬负责人", "通过", "差异已复核", nowUTC()); e != nil {
+	if _, e = tx.ExecContext(ctx, `INSERT INTO payroll_approvals (id,period_id,approver,action,comment,created_at) VALUES (?,?,?,?,?,?)`, fmt.Sprintf("APP-%d", time.Now().UnixNano()), id, "薪酬负责人", "通过", "差异已复核", mysqlNow()); e != nil {
 		return e
 	}
 	return tx.Commit()
@@ -306,7 +308,7 @@ func (s *PayrollSQLStore) PayPayroll(ctx context.Context, id string) error {
 		if e = s.transitionTx(ctx, tx, id, PayrollArchived, "出纳", "代发回执已确认"); e != nil {
 			return e
 		}
-		if _, e = tx.ExecContext(ctx, `UPDATE payroll_pay_batches SET status='已完成',paid_at=? WHERE period_id=? AND status='发放中'`, nowUTC(), id); e != nil {
+		if _, e = tx.ExecContext(ctx, `UPDATE payroll_pay_batches SET status='已完成',paid_at=? WHERE period_id=? AND status='发放中'`, mysqlNow(), id); e != nil {
 			return e
 		}
 		return tx.Commit()
@@ -331,7 +333,7 @@ func (s *PayrollSQLStore) AddPayrollAdjustment(ctx context.Context, id string, i
 	if strings.TrimSpace(in.EmployeeID) == "" || strings.TrimSpace(in.Amount) == "" {
 		return fmt.Errorf("%w: employeeId and amount required", ErrInvalidInput)
 	}
-	if _, e = tx.ExecContext(ctx, `INSERT INTO payroll_adjustments (id,period_id,employee_id,amount,reason,created_at) VALUES (?,?,?,?,?,?)`, fmt.Sprintf("ADJ-%d", time.Now().UnixNano()), id, in.EmployeeID, in.Amount, in.Reason, nowUTC()); e != nil {
+	if _, e = tx.ExecContext(ctx, `INSERT INTO payroll_adjustments (id,period_id,employee_id,amount,reason,created_at) VALUES (?,?,?,?,?,?)`, fmt.Sprintf("ADJ-%d", time.Now().UnixNano()), id, in.EmployeeID, in.Amount, in.Reason, mysqlNow()); e != nil {
 		return e
 	}
 	return tx.Commit()
